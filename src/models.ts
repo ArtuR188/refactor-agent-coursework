@@ -18,7 +18,7 @@ export interface ModelDescriptor {
 
 export function getModelDescriptor(role: ModelRole, profile: ModelProfile): ModelDescriptor {
   loadLocalEnv();
-  const cloudModel = process.env.CLOUD_MODEL || 'gemini-2.5-flash';
+  const cloudModel = process.env.CLOUD_MODEL || 'gemini-3.5-flash-lite';
   const localModel = process.env.LOCAL_MODEL || 'qwen3:4b';
 
   // Крос-модельна ізоляція: у хмарному профілі верифікатор працює на іншій родині (локальна Ollama)

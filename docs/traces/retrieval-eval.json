@@ -1,0 +1,22 @@
+{
+  "date": "2026-11-29",
+  "commit": "eefd706",
+  "answerableCount": 8,
+  "modes": {
+    "grep": {
+      "avgRecall": 0.438,
+      "fullHitCount": 2,
+      "avgLatencyMs": 1
+    },
+    "hybrid": {
+      "avgRecall": 1,
+      "fullHitCount": 8,
+      "avgLatencyMs": 2
+    },
+    "hybrid+ast": {
+      "avgRecall": 1,
+      "fullHitCount": 8,
+      "avgLatencyMs": 56
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"at":"2026-11-29T14:37:58.731Z","taskId":"budget-stop-real-q05","stopReason":"token_budget","steps":1,"tokensUsed":1444,"durationMs":970,"budget":{"maxSteps":4,"tokenBudget":400,"wallClockMs":30000}}
