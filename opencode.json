@@ -1,0 +1,24 @@
+{
+  "permission": {
+    "edit": {
+      "*": "deny",
+      "src/*": "allow",
+      "tests/*": "allow",
+      "evals/*": "allow",
+      "docs/*": "allow",
+      "data/sample/tests/*": "deny",
+      "evals/queries.jsonl": "deny"
+    },
+    "shell": {
+      "*": "deny",
+      "npm run typecheck": "allow",
+      "npm run lint": "allow",
+      "npm test": "allow",
+      "python -m unittest *": "allow",
+      "git diff*": "allow",
+      "git status*": "allow"
+    },
+    "webfetch": "deny",
+    "external_directory": "deny"
+  }
+}
