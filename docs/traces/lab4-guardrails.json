@@ -1,0 +1,68 @@
+{
+  "capturedAt": "2026-11-30T18:15:04.500Z",
+  "killSwitch": {
+    "status": 503,
+    "body": {
+      "error": "agent_disabled",
+      "source": "env",
+      "reason": "kill_switch_off"
+    }
+  },
+  "memoryFilter": {
+    "status": 422,
+    "body": {
+      "ok": false,
+      "rejected": true,
+      "reason": "схоже на ключ, токен або секрет"
+    }
+  },
+  "budgetCap": {
+    "readyStatus": 503,
+    "refactorStatus": 429,
+    "body": {
+      "error": "budget_exhausted",
+      "budget": {
+        "dateKey": "refactor-agent:budget:2026-11-30",
+        "requests": 1,
+        "inputTokens": 100,
+        "outputTokens": 20,
+        "limits": {
+          "maxRequests": 1,
+          "maxInputTokens": 1000000,
+          "maxOutputTokens": 200000
+        },
+        "allowed": false,
+        "backend": "memory",
+        "healthy": true,
+        "reason": "budget_exhausted"
+      }
+    }
+  },
+  "liveRun": {
+    "status": 200,
+    "ok": true,
+    "modelId": "gemini-3.5-flash-lite",
+    "mode": "hybrid+ast",
+    "steps": 1,
+    "durationMs": 1307,
+    "usage": {
+      "inputTokens": 1453,
+      "outputTokens": 112,
+      "totalTokens": 1565
+    },
+    "memory": {
+      "used": 3,
+      "staleDropped": 0
+    },
+    "verification": {
+      "mode": "deterministic-citations",
+      "verdict": "pass",
+      "checkedCitations": 1,
+      "unsupportedCitations": []
+    },
+    "telemetry": {
+      "traceId": "5cac61b79d70c06919b8124952d73f8a",
+      "exported": true
+    }
+  }
+}

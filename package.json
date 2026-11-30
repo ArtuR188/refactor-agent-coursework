@@ -1,31 +1,32 @@
 {
-  "name": "refactor-agent-coursework",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=22.12.0"
-  },
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "lint": "eslint .",
-    "test": "vitest run",
-    "demo": "tsx src/index.ts",
-    "evals": "tsx evals/run.ts"
-  },
-  "dependencies": {
-    "@ai-sdk/google": "^4.0.121",
-    "ai": "^7.0.173",
-    "ollama-ai-provider-v2": "^4.1.0",
-    "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.39.5",
-    "@types/node": "^24.19.2",
-    "eslint": "^9.39.5",
-    "tsx": "^4.23.13",
-    "typescript": "5.8.3",
-    "typescript-eslint": "^8.32.1",
-    "vitest": "^5.0.0"
-  }
+    "name":  "refactor-agent-coursework",
+    "version":  "0.1.0",
+    "private":  true,
+    "type":  "module",
+    "engines":  {
+                    "node":  "\u003e=22.12.0"
+                },
+    "scripts":  {
+                    "typecheck":  "tsc --noEmit",
+                    "lint":  "eslint .",
+                    "test":  "vitest run",
+                    "demo":  "tsx src/index.ts",
+                    "evals":  "tsx evals/run.ts",
+                    "web":  "tsx scripts/dev-server.ts"
+                },
+    "dependencies":  {
+                         "@ai-sdk/google":  "^4.0.121",
+                         "ai":  "^7.0.173",
+                         "ollama-ai-provider-v2":  "^4.1.0",
+                         "zod":  "^4.6.7"
+                     },
+    "devDependencies":  {
+                            "@eslint/js":  "^9.39.5",
+                            "@types/node":  "^24.19.2",
+                            "eslint":  "^9.39.5",
+                            "tsx":  "^4.23.13",
+                            "typescript":  "5.8.3",
+                            "typescript-eslint":  "^8.32.1",
+                            "vitest":  "^5.0.0"
+                        }
 }

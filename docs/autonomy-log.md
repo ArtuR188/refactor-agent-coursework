@@ -85,3 +85,17 @@
 | Де і чому ви втрутилися | Перевірив відповідність кожного вузла архітектурної діаграми реальному символу в `src/` та звʼязав кожне число у звітах і записці з конкретним файлом і комітом (`e9615d3`) |
 | Які докази прийняли | Перевірка символів у `src/`, проходження `typecheck`, `lint`, `17` тестів Vitest, `6` тестів `unittest` та чистий `git status` |
 | Посилання | Фінальний коміт документації на `main` |
+
+## Сесія 6 · 2026-11-30
+
+| Поле | Значення |
+|---|---|
+| Інструмент і модель | Gemini + Node.js/PowerShell + живий виклик `google:gemini-3.5-flash-lite` та Langfuse OTLP |
+| Режим дозволів | `opencode.json` (`src/*`, `api/*`, `public/*`, `docs/*` дозволено; `data/sample/tests/*` та `evals/queries.jsonl` недоторкані) |
+| Задача | Інтеграція Лабораторної 4 (памʼять харнеса, вимикач, добовий бюджет, OTLP Langfuse) та веб-продукту **RefactorAgent Studio** під Vercel без міграції на Next.js (`main`) |
+| Що агент запропонував | Додати Vercel Serverless API поверх наявного `src/`, `public/index.html` і `ast-graph.ts` без змін |
+| Що агент виконав | Створив `src/memory/store.ts`, `src/hardening/{flags,budget,otel}.ts`, `src/search/ast-fallback.ts`, `src/web/handlers.ts`, `api/*.ts`, `public/index.html`, `vercel.json`, `scripts/{dev-server,verify-guardrails}.ts`, 14 нових тестів і оновив документацію |
+| Категорія | виправлено |
+| Де і чому ви втрутилися | 1) Виявлено залежність `ast-graph.ts` від бінарника `python`, що зламала б Vercel — додано TS-фолбек і виправлено парсинг багаторядкових сигнатур до паритету `11/10`; 2) усунуто переповнення `Number` у наносекундах OTLP через `BigInt` та додано автопідтримку `LANGFUSE_*`; 3) додано переглядач коду `orderflow` у UI (`/api/files`) |
+| Які докази прийняли | `npm run typecheck`, `npm run lint`, `31/31` тестів Vitest (10 файлів), `docs/traces/lab4-guardrails.json` (`503`/`422`/`429` + живий `200` з Langfuse `traceId: 5cac61b79d70c06919b8124952d73f8a`, `exported: true`) |
+| Посилання | Коміт інтеграції Лаб. 4 та веб-продукту на `main` |

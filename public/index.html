@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RefactorAgent Studio — AI Code Refactoring & Guardrails</title>
+  <style>
+    :root { --bg:#0b1020; --card:#131b31; --line:#253256; --text:#e8eefc; --muted:#95a6ce; --ok:#22c55e; --warn:#f59e0b; --err:#ef4444; --acc:#60a5fa; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    .wrap { max-width:1180px; margin:0 auto; padding:20px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; border-bottom:1px solid var(--line); padding-bottom:14px; margin-bottom:18px; }
+    h1 { margin:0; font-size:22px; }
+    .sub { color:var(--muted); font-size:13px; margin-top:4px; }
+    .badges { display:flex; flex-wrap:wrap; gap:8px; }
+    .badge { font-size:12px; padding:5px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); }
+    .badge.ok { border-color:var(--ok); color:#86efac; }
+    .badge.err { border-color:var(--err); color:#fca5a5; }
+    .grid { display:grid; grid-template-columns:1fr 1.25fr; gap:16px; }
+    @media (max-width:900px) { .grid { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .card h2 { margin:0 0 12px; font-size:16px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 4px; }
+    select, textarea, input[type=text] { width:100%; background:#0c1326; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 10px; font:inherit; }
+    textarea { min-height:92px; resize:vertical; }
+    .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:12px; }
+    button { background:var(--acc); color:#071225; border:0; border-radius:8px; padding:9px 16px; font-weight:600; cursor:pointer; }
+    button:disabled { opacity:.55; cursor:wait; }
+    button.sec { background:#1d2a4b; color:var(--text); border:1px solid var(--line); }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:12px; }
+    .kpi { background:#0c1326; border:1px solid var(--line); border-radius:8px; padding:8px; }
+    .kpi b { display:block; font-size:15px; }
+    .kpi span { font-size:11px; color:var(--muted); }
+    .list { margin:6px 0 12px; padding-left:18px; }
+    .pill { display:inline-block; background:#1c294a; border:1px solid var(--line); padding:2px 8px; border-radius:6px; font-size:12px; margin:2px 4px 2px 0; font-family:ui-monospace,Consolas,monospace; }
+    pre { background:#090f1e; border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; font-size:12px; max-height:240px; }
+    .mem-item { border-top:1px solid var(--line); padding:8px 0; font-size:13px; }
+    .mem-item:first-child { border-top:0; }
+    .msg { padding:10px; border-radius:8px; margin-top:10px; font-size:13px; }
+    .msg.ok { background:#0c2918; border:1px solid var(--ok); }
+    .msg.err { background:#2e1116; border:1px solid var(--err); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>RefactorAgent Studio</h1>
+        <div class="sub">Python AST + Hybrid RAG · Agent Loop · Verifier · Lab 4 Memory &amp; Production Guardrails</div>
+      </div>
+      <div class="badges" id="statusBadges">
+        <span class="badge">Завантаження /api/ready...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Запит рефакторингу (orderflow)</h2>
+        <label for="sampleSelect">Готові задачі з бенчмарку (evals/queries.jsonl)</label>
+        <select id="sampleSelect"></select>
+
+        <label for="queryInput">Текст запиту</label>
+        <textarea id="queryInput" placeholder="Опишіть задачу аналізу або рефакторингу orderflow..."></textarea>
+
+        <div class="row">
+          <div style="flex:1;min-width:170px">
+            <label for="modeSelect">Стратегія контексту</label>
+            <select id="modeSelect">
+              <option value="hybrid+ast">hybrid+ast (RAG + Python AST-граф)</option>
+              <option value="hybrid">hybrid (лише BM25 + Vector)</option>
+              <option value="ast">ast (лише AST-залежності)</option>
+              <option value="baseline">baseline (простий grep, 1 виклик)</option>
+            </select>
+          </div>
+          <label style="display:flex;align-items:center;gap:6px;margin-top:24px;color:var(--text)">
+            <input type="checkbox" id="useMemory" checked /> Памʼять харнеса (store.jsonl)
+          </label>
+        </div>
+
+        <div class="row">
+          <button id="runBtn">Запустити агента</button>
+          <button id="refreshBtn" class="sec" type="button">Оновити /api/ready</button>
+        </div>
+        <div id="runError"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Структурований результат і телеметрія</h2>
+        <div class="kpis" id="kpis">
+          <div class="kpi"><b>—</b><span>Статус</span></div>
+          <div class="kpi"><b>—</b><span>Токени (in/out)</span></div>
+          <div class="kpi"><b>—</b><span>Час / кроки</span></div>
+          <div class="kpi"><b>—</b><span>Верифікація</span></div>
+        </div>
+        <div id="resultBox" class="sub">Оберіть задачу ліворуч і натисніть «Запустити агента».</div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:16px">
+      <h2>3. Памʼять харнеса (Лаб. 4 · перевірка застарілості + фільтр секретів)</h2>
+      <div id="memoryList" class="sub">Завантаження...</div>
+      <div class="row" style="margin-top:14px">
+        <input id="memTestInput" type="text" style="flex:1" value="api_key=AIzaSyDemoSecret1234567890" />
+        <button id="memTestBtn" class="sec" type="button">Перевірити фільтр (POST /api/memory)</button>
+      </div>
+      <div id="memTestOut"></div>
+    </section>
+
+    <section class="card" style="margin-top:16px">
+      <h2>4. Кодова база orderflow (перегляд файлів для перевірки цитат)</h2>
+      <div class="row" style="margin-top:0"><select id="fileSelect" style="max-width:320px"></select><span id="fileMeta" class="sub"></span></div>
+      <pre id="fileViewer" style="margin-top:10px;max-height:280px">Завантаження файлів...</pre>
+    </section>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+
+    async function loadReady() {
+      const res = await fetch('/api/ready');
+      const d = await res.json();
+      const b = d.budget || {};
+      const c = d.checks || {};
+      const m = d.memory || {};
+      $('statusBadges').innerHTML = [
+        `<span class="badge ${d.ok ? 'ok' : 'err'}">READY: ${d.ok ? 'OK (200)' : 'DEGRADED (503)'}</span>`,
+        `<span class="badge ${c.agentEnabled ? 'ok' : 'err'}">Kill-Switch: ${c.agentEnabled ? 'ON' : 'OFF'} (${esc(c.flagSource || 'env')})</span>`,
+        `<span class="badge ${c.budgetAllowed ? 'ok' : 'err'}">Бюджет (${esc(c.budgetBackend || 'memory')}): ${b.requests ?? 0}/${b.maxRequests ?? 0} req</span>`,
+        `<span class="badge">Памʼять: ${m.fresh ?? 0} свіжих / ${m.staleDropped ?? 0} відсіяно</span>`
+      ].join('');
+    }
+
+    async function loadSamples() {
+      const res = await fetch('/api/samples');
+      const d = await res.json();
+      const list = d.samples || [];
+      $('sampleSelect').innerHTML = list.map((s) => `<option value="${esc(s.query)}">${esc(s.id)} [${esc((s.tags || []).join(', '))}] — ${esc(s.query.slice(0, 72))}</option>`).join('');
+      if (list[0]) $('queryInput').value = list[0].query;
+    }
+
+    async function loadMemory() {
+      const res = await fetch('/api/memory');
+      const d = await res.json();
+      const items = d.entries || [];
+      $('memoryList').innerHTML = items.map((e) =>
+        `<div class="mem-item"><span class="pill">${esc(e.kind)}</span> ${esc(e.text)} <div class="sub">sha: ${esc(e.sha)} · paths: ${esc((e.paths || []).join(', '))}</div></div>`
+      ).join('') || 'Немає записів.';
+    }
+
+    $('sampleSelect').addEventListener('change', (e) => { $('queryInput').value = e.target.value; });
+    $('refreshBtn').addEventListener('click', () => { loadReady(); loadMemory(); });
+
+    $('memTestBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/memory', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ text: $('memTestInput').value, paths: ['src/env.ts'] }),
+      });
+      const d = await res.json();
+      $('memTestOut').innerHTML = `<div class="msg ${res.ok ? 'ok' : 'err'}">HTTP ${res.status}: ${esc(d.reason || d.note || JSON.stringify(d))}</div>`;
+    });
+
+    $('runBtn').addEventListener('click', async () => {
+      $('runBtn').disabled = true;
+      $('runError').innerHTML = '';
+      $('resultBox').innerHTML = 'Виконується запит агента...';
+      try {
+        const res = await fetch('/api/refactor', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            query: $('queryInput').value,
+            mode: $('modeSelect').value,
+            useMemory: $('useMemory').checked,
+          }),
+        });
+        const d = await res.json();
+        if (!res.ok) {
+          $('runError').innerHTML = `<div class="msg err">HTTP ${res.status} · ${esc(d.error || 'error')} ${d.detail ? '— ' + esc(d.detail) : ''}</div>`;
+          $('resultBox').innerHTML = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
+          await loadReady();
+          return;
+        }
+        const u = d.usage || {};
+        const v = d.verification || {};
+        $('kpis').innerHTML = [
+          `<div class="kpi"><b>${esc(d.status)}</b><span>Режим: ${esc(d.mode)}</span></div>`,
+          `<div class="kpi"><b>${u.inputTokens ?? 0} / ${u.outputTokens ?? 0}</b><span>Токени (всього ${u.totalTokens ?? 0})</span></div>`,
+          `<div class="kpi"><b>${((d.durationMs || 0) / 1000).toFixed(1)}s · ${d.steps ?? 1} кр.</b><span>Памʼять: ${d.memory?.used ?? 0}</span></div>`,
+          `<div class="kpi"><b>${esc(v.verdict || 'n/a')}</b><span>Цитат: ${v.checkedCitations ?? 0}</span></div>`
+        ].join('');
+
+        if (d.baseline) {
+          $('resultBox').innerHTML = `<p><b>Baseline grep файли:</b> ${(d.baseline.matchedFiles || []).map((f) => `<span class="pill">${esc(f)}</span>`).join('') || 'не знайдено'}</p><pre>${esc(d.baseline.text)}</pre><div class="sub">OTLP traceId: ${esc(d.telemetry?.traceId || '—')} (exported: ${d.telemetry?.exported})</div>`;
+        } else if (d.output) {
+          const o = d.output;
+          $('resultBox').innerHTML = `
+            <p><b>Висновок (${esc(o.status)}):</b> ${esc(o.summary)}</p>
+            <p><b>Зачеплені файли:</b> ${(o.impactedFiles || []).map((f) => `<span class="pill">${esc(f)}</span>`).join('') || '—'}</p>
+            <b>План рефакторингу:</b><ul class="list">${(o.steps || []).map((s) => `<li>${esc(s)}</li>`).join('') || '<li>—</li>'}</ul>
+            <b>Ризики:</b><ul class="list">${(o.risks || []).map((r) => `<li>${esc(r)}</li>`).join('') || '<li>—</li>'}</ul>
+            <p><b>Перевірені цитати:</b> ${(o.citations || []).map((c) => `<span class="pill">${esc(c)}</span>`).join('') || '—'}</p>
+            <div class="sub">Модель: ${esc(d.modelId)} · OTLP traceId: ${esc(d.telemetry?.traceId || '—')} (exported: ${d.telemetry?.exported})</div>`;
+        } else {
+          $('resultBox').innerHTML = `<pre>${esc(JSON.stringify(d, null, 2))}</pre>`;
+        }
+        await loadReady();
+      } catch (err) {
+        $('runError').innerHTML = `<div class="msg err">${esc(err.message || err)}</div>`;
+      } finally {
+        $('runBtn').disabled = false;
+      }
+    });
+
+    let codeFiles = [];
+    async function loadFiles() {
+      const res = await fetch('/api/files');
+      const d = await res.json();
+      codeFiles = d.files || [];
+      $('fileSelect').innerHTML = codeFiles.map((f, i) => `<option value="${i}">${esc(f.path)} (${f.lines} рядків)</option>`).join('');
+      renderFile(0);
+    }
+    function renderFile(idx) {
+      const f = codeFiles[idx];
+      if (!f) return;
+      $('fileMeta').textContent = `${f.path} · ${f.lines} рядків (веб-режим: детермінований верифікатор цитат; крос-модельна Ollama qwen3:4b — локально в CLI)`;
+      $('fileViewer').textContent = f.content.split(/\r?\n/).map((l, i) => `${String(i + 1).padStart(3, ' ')} | ${l}`).join('\n');
+    }
+    $('fileSelect').addEventListener('change', (e) => renderFile(Number(e.target.value)));
+    loadFiles();
+    loadReady();
+    loadSamples();
+    loadMemory();
+  </script>
+</body>
+</html>

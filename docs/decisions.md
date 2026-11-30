@@ -24,3 +24,12 @@
 
 ## ADR-05 · Модель `gemini-3.5-flash-lite` замість `gemini-2.5-flash`
 - **Причина:** 2026-11-29 Google API повернув для `gemini-2.5-flash` помилку «no longer available to new users». `gemini-3.5-flash-lite` пройшла preflight і дала `10/10` валідних Zod-структур.
+
+## ADR-06 · Інтеграція Лаб. 4 і веб-продукту без міграції на Next.js
+- **Рішення:** додано `src/memory/store.ts`, `src/hardening/{flags,budget,otel}.ts`, `api/*.ts`, `public/index.html` і `vercel.json` поверх чинного TypeScript ESM-ядра.
+- **Альтернатива:** переписати репозиторій на Next.js App Router.
+- **Причина:** збережено чисту структуру курсової, нуль конфліктів із `vitest@5`/`eslint@9` і повну сумісність із Vercel Serverless.
+
+## ADR-07 · Чистий TypeScript-фолбек AST і верифікація у веб-режимі
+- **Рішення:** у `src/search/ast-graph.ts` додано фолбек `src/search/ast-fallback.ts` (паритет 11 визначень / 10 ребер на `orderflow` без бінарника `python`), а в `src/hardening/otel.ts` — автопідтримку `LANGFUSE_*` із `BigInt`-наносекундами та забороною полів `prompt`/`response_body`.
+- **Обмеження:** на Vercel працює детермінований верифікатор цитат; крос-модельна `ollama:qwen3:4b` запускається локально в CLI.

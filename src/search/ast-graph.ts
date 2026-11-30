@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
+import { buildPythonAstGraphTsFallback } from './ast-fallback';
+
 export interface AstSymbolDef {
   readonly file: string;
   readonly symbol: string;
@@ -127,12 +129,7 @@ export function buildPythonAstGraph(rootDir: string): AstGraphResult {
     });
     const parsed = JSON.parse(stdout) as { defs: AstSymbolDef[]; edges: AstCallEdge[] };
     return { ok: true, defs: parsed.defs, edges: parsed.edges };
-  } catch (err) {
-    return {
-      ok: false,
-      defs: [],
-      edges: [],
-      error: err instanceof Error ? err.message : String(err),
-    };
+  } catch {
+    return buildPythonAstGraphTsFallback(rootDir);
   }
 }

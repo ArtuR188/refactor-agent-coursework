@@ -59,3 +59,10 @@
 - `maxSteps` (3–4), `tokenBudget` (12 000–16 000), `wallClockMs` (90 000–150 000 мс) перевіряються перед кроком і після кроку в `runAgentLoop`.
 - На HTTP-рівні стоїть `AbortSignal.timeout` у `src/index.ts`.
 - Кожна зупинка за бюджетом логується в `docs/traces/budget-stop.jsonl`.
+
+## 5. Компонент 4: Памʼять харнеса, продакшн-захист і веб-інтерфейс (Лаб. 4)
+- `src/memory/store.ts` + `docs/memory/store.jsonl`: читання/валідація записів памʼяті, відхилення секретів і великих фрагментів (`422`), відсіювання застарілих фактів за `sha`/`paths` і підмішування свіжих обмежень у системний промпт.
+- `src/hardening/flags.ts`: вимикач без редеплою (`GLOBAL_CONFIG`/`EDGE_CONFIG`, fail-closed `503` при збої сховища, локально `AGENT_ENABLED`).
+- `src/hardening/budget.ts`: добова стеля запитів і токенів через Upstash Redis REST API (резервно — in-memory для локальних тестів), блокування кодом `429 budget_exhausted` і переведення `/api/ready` у `503`.
+- `src/hardening/otel.ts`: експорт спанів OTLP/HTTP у Langfuse (`telemetry.record_inputs=false`, `telemetry.record_outputs=false`).
+- `src/web/handlers.ts` + `api/{health,ready,samples,files,memory,refactor}.ts` + `public/index.html`: веб-продукт **RefactorAgent Studio** для Vercel і локальний сервер `npm run web`.

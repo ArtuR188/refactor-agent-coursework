@@ -32,7 +32,7 @@
 
 ---
 
-## 2. Три функціональні компоненти курсу
+## 2. Чотири функціональні компоненти курсу (Лаб. 1–4)
 
 Вилучення будь-якого з трьох модулів ламає наскрізний сценарій (`src/index.ts`, `tests/e2e.test.ts`):
 
@@ -43,6 +43,8 @@
 | 3 | **Структуровані виводи та інструменти** (+ верифікатор) | `src/structured/` | `tests/structured.test.ts` (4) | **10/10 (100%)** валідних схем з 1-ї спроби; `0` невалідних цитат (`evals/report.md`) |
 
 ---
+
+4. **Памʼять харнеса, продакшн-захист і веб-продукт (Лаб. 4)** — `src/memory/store.ts`, `src/hardening/{flags,budget,otel}.ts`, `api/*.ts`, `public/index.html` (специфікація: [`04-memory-hardening-web.md`](docs/specs/04-memory-hardening-web.md)).
 
 ## 3. Швидкий запуск із чистого клону
 
@@ -68,6 +70,8 @@ npm run demo -- --profile cloud --verify
 npm run demo -- --profile local
 npm run evals
 npx tsx evals/generate-reports.ts
+npm run web
+npx tsx scripts/verify-guardrails.ts
 ```
 
 ---
@@ -76,8 +80,9 @@ npx tsx evals/generate-reports.ts
 
 * Пояснювальна записка: [`docs/zapyska.md`](docs/zapyska.md)
 * Архітектура та контракти: [`docs/architecture.md`](docs/architecture.md)
-* Журнал рішень і перенесень з Л1–Л3: [`docs/decisions.md`](docs/decisions.md)
+* Журнал рішень і перенесень з Л1–Л4: [`docs/decisions.md`](docs/decisions.md)
 * Зведені результати: [`docs/results.md`](docs/results.md)
 * Аналіз помилок та обмеження: [`docs/limits.md`](docs/limits.md)
+* Докази Лаб. 4 (памʼять і запобіжники): [`docs/memory/store.jsonl`](docs/memory/store.jsonl) · [`docs/traces/lab4-guardrails.json`](docs/traces/lab4-guardrails.json)
 * Звіт вартості та траси: [`docs/cost.md`](docs/cost.md) · [`docs/traces/`](docs/traces/)
 * Специфікації (до реалізації): [`docs/specs/`](docs/specs/) · Правила: [`AGENTS.md`](AGENTS.md) · Журнал: [`docs/autonomy-log.md`](docs/autonomy-log.md)
