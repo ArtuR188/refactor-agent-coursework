@@ -1,6 +1,6 @@
-# RefactorAgent — курсова робота з дисципліни «Агентна інженерія та побудова систем з ШІ-агентами»
+# RefactorAgent — курсова робота з дисципліни «Агентна інженерія»
 
-- **Автор:** Артур Винокур (група 4М,-41, IT Step University)
+- **Автор:** Артур Винокур (група AI-41, IT Step University)
 - **Тема:** Багатоагентна система аналізу міжфайлових залежностей і планування рефакторингу Python-коду з поєднанням гібридного RAG та AST-графа знань
 - **Бюджет:** `$0` (Google AI Studio Free Tier `gemini-3.5-flash-lite` + локальна `ollama:qwen3:4b`)
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`) — `typecheck`, `lint`, `17` офлайн-тестів Vitest, `6` тестів Python `unittest`
@@ -75,6 +75,8 @@ npx tsx scripts/verify-guardrails.ts
 ```
 
 ---
+
+**Живий веб-деплой (Vercel):** https://refactor-agent-coursework.vercel.app
 
 ## 4. Навігація по документації
 
