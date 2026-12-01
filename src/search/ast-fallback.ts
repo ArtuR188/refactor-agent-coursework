@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import type { AstCallEdge, AstGraphResult, AstSymbolDef } from './ast-graph';
+import type { AstCallEdge, AstGraphResult, AstSymbolDef } from './ast-graph.js';
 
 function walkPyFiles(dir: string): string[] {
   const out: string[] = [];

@@ -1,16 +1,16 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { runAgentLoop } from '../agent-loop/loop';
-import { runBaselineSingleCall } from '../baseline';
-import { loadLocalEnv } from '../env';
-import { checkDailyBudget, recordDailyUsage, type BudgetLimits } from '../hardening/budget';
-import { getFeatureFlags } from '../hardening/flags';
-import { emitAgentSpan } from '../hardening/otel';
-import { createAiSdkCaller } from '../index';
-import { filterFreshMemory, formatMemoryForPrompt, readMemory, validateMemoryEntry } from '../memory/store';
-import type { SearchMode } from '../search/hybrid';
-import type { LlmCallFn } from '../structured/schema';
+import { runAgentLoop } from '../agent-loop/loop.js';
+import { runBaselineSingleCall } from '../baseline.js';
+import { loadLocalEnv } from '../env.js';
+import { checkDailyBudget, recordDailyUsage, type BudgetLimits } from '../hardening/budget.js';
+import { getFeatureFlags } from '../hardening/flags.js';
+import { emitAgentSpan } from '../hardening/otel.js';
+import { createAiSdkCaller } from '../index.js';
+import { filterFreshMemory, formatMemoryForPrompt, readMemory, validateMemoryEntry } from '../memory/store.js';
+import type { SearchMode } from '../search/hybrid.js';
+import type { LlmCallFn } from '../structured/schema.js';
 
 export interface RefactorHandlerDeps {
   readonly rootDir?: string;

@@ -2,11 +2,11 @@ import { generateText } from 'ai';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { runAgentLoop, type LoopBudget } from './agent-loop/loop';
-import { loadLocalEnv } from './env';
-import { createModelForRole, type ModelProfile, type ModelRole } from './models';
-import type { SearchMode } from './search/hybrid';
-import type { LlmCallFn } from './structured/schema';
+import { runAgentLoop, type LoopBudget } from './agent-loop/loop.js';
+import { loadLocalEnv } from './env.js';
+import { createModelForRole, type ModelProfile, type ModelRole } from './models.js';
+import type { SearchMode } from './search/hybrid.js';
+import type { LlmCallFn } from './structured/schema.js';
 
 interface OllamaStreamChunk {
   readonly message?: { readonly content?: string };

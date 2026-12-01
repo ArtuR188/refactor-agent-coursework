@@ -1,4 +1,4 @@
-import { tokenizeCode, type CodeChunk } from './chunk';
+import { tokenizeCode, type CodeChunk } from './chunk.js';
 
 export interface ScoredChunk {
   readonly chunk: CodeChunk;

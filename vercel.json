@@ -1,10 +1,10 @@
 {
-  "buildCommand": "npm run typecheck",
-  "outputDirectory": "public",
-  "functions": {
-    "api/*.ts": {
-      "maxDuration": 60,
-      "includeFiles": "{data/sample/**,docs/memory/**,evals/queries.jsonl}"
-    }
-  }
+    "buildCommand":  "npm run typecheck",
+    "outputDirectory":  "public",
+    "functions":  {
+                      "api/*.ts":  {
+                                       "maxDuration":  60,
+                                       "includeFiles":  "{data/sample/**,evals/queries.jsonl,docs/memory/store.jsonl}"
+                                   }
+                  }
 }

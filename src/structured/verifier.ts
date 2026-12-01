@@ -2,8 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { z } from 'zod';
 
-import type { RawUsage } from '../cost';
-import { parseWithRetry, type LlmCallFn, type RefactorResponse } from './schema';
+import type { RawUsage } from '../cost.js';
+import { parseWithRetry, type LlmCallFn, type RefactorResponse } from './schema.js';
 
 export const VerifierVerdictSchema = z.object({
   verdict: z.preprocess(

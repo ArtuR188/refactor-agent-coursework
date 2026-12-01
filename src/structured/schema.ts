@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { RawUsage } from '../cost';
+import type { RawUsage } from '../cost.js';
 
 export const RefactorResponseSchema = z
   .object({

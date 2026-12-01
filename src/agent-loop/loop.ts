@@ -2,12 +2,12 @@ import { appendFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { performance } from 'node:perf_hooks';
 
-import type { RawUsage } from '../cost';
-import type { AstCallEdge } from '../search/ast-graph';
-import type { SearchMode } from '../search/hybrid';
-import { AgentActionSchema, parseWithRetry, type LlmCallFn, type RefactorResponse } from '../structured/schema';
-import { executeTool, type ToolResult } from '../structured/tools';
-import { verifyRefactorResponse, type VerifierVerdict } from '../structured/verifier';
+import type { RawUsage } from '../cost.js';
+import type { AstCallEdge } from '../search/ast-graph.js';
+import type { SearchMode } from '../search/hybrid.js';
+import { AgentActionSchema, parseWithRetry, type LlmCallFn, type RefactorResponse } from '../structured/schema.js';
+import { executeTool, type ToolResult } from '../structured/tools.js';
+import { verifyRefactorResponse, type VerifierVerdict } from '../structured/verifier.js';
 
 export interface LoopBudget {
   readonly maxSteps: number;

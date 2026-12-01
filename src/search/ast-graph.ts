@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
-import { buildPythonAstGraphTsFallback } from './ast-fallback';
+import { buildPythonAstGraphTsFallback } from './ast-fallback.js';
 
 export interface AstSymbolDef {
   readonly file: string;

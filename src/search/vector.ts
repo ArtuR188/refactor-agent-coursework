@@ -1,5 +1,5 @@
-import { tokenizeCode, type CodeChunk } from './chunk';
-import type { ScoredChunk } from './bm25';
+import { tokenizeCode, type CodeChunk } from './chunk.js';
+import type { ScoredChunk } from './bm25.js';
 
 const DIMS = 256;
 

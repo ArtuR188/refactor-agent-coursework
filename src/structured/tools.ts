@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
-import { searchCodebase, type SearchMode } from '../search/hybrid';
+import { searchCodebase, type SearchMode } from '../search/hybrid.js';
 
 export type ToolName = 'queryCodeContext' | 'readCodeFile' | 'runPythonTests';
 

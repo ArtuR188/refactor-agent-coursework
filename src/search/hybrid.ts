@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 
-import { buildPythonAstGraph, type AstCallEdge } from './ast-graph';
-import { searchBm25 } from './bm25';
-import { chunkPythonCodebase, tokenizeCode, type CodeChunk } from './chunk';
-import { searchVector } from './vector';
+import { buildPythonAstGraph, type AstCallEdge } from './ast-graph.js';
+import { searchBm25 } from './bm25.js';
+import { chunkPythonCodebase, tokenizeCode, type CodeChunk } from './chunk.js';
+import { searchVector } from './vector.js';
 
 export type SearchMode = 'hybrid' | 'ast' | 'hybrid+ast';
 

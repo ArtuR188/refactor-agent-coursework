@@ -2,9 +2,9 @@ import { readFileSync } from 'node:fs';
 import { performance } from 'node:perf_hooks';
 import { relative } from 'node:path';
 
-import type { RawUsage } from './cost';
-import { listPythonFiles, tokenizeCode } from './search/chunk';
-import type { LlmCallFn } from './structured/schema';
+import type { RawUsage } from './cost.js';
+import { listPythonFiles, tokenizeCode } from './search/chunk.js';
+import type { LlmCallFn } from './structured/schema.js';
 
 export interface BaselineResult {
   readonly text: string;

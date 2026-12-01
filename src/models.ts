@@ -2,7 +2,7 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google';
 import type { generateText } from 'ai';
 import { createOllama } from 'ollama-ai-provider-v2';
 
-import { loadLocalEnv } from './env';
+import { loadLocalEnv } from './env.js';
 
 export type AppModel = Parameters<typeof generateText>[0]['model'];
 export type ModelProfile = 'cloud' | 'local';
