@@ -22,7 +22,7 @@
 - **5. ТЕСТУВАННЯ Й АНАЛІЗ РЕЗУЛЬТАТІВ** (5.1–5.8)
 - **6. ВИСНОВКИ** (6.1–6.3)
 - **СПИСОК ДЖЕРЕЛ**
-- **ДОДАТКИ** (А, Б, В)
+- **ДОДАТКИ** (А, Б, В, Г)
 
 <!-- PAGEBREAK -->
 
@@ -220,8 +220,16 @@
 
 ### 4.4 Наскрізний сценарій, Компонент 4 і живий веб-деплой
 - **CLI (наскрізний сценарій):** `npm run demo -- --profile cloud` (із локальною Ollama для крос-модельної верифікації: `npm run demo -- --profile cloud --verify`; офлайн E2E тест: `tests/e2e.test.ts`).
-- **Веб-продукт RefactorAgent Studio (Vercel):** https://refactor-agent-coursework.vercel.app (деплой `EUpxBGD27`, коміт `3387b3f`). Публічний `/api/ready` підтвердив `HTTP 200 OK` і `budgetBackend: upstash`, фільтр секретів `POST /api/memory` повернув `HTTP 422`, а живий запит `q-01` виконався за `1.7 с` (`1423` токени, OTLP `traceId: 4bc571ffb5d4d5af4c10a94cc2728e70`, `exported: true`) з вердиктом `verdict: pass`.
+- **Веб-продукт RefactorAgent Studio (Vercel):** https://refactor-agent-coursework.vercel.app (деплой `EUpxBGD27`, коміт `3387b3f`). Публічний `/api/ready` підтвердив `HTTP 200 OK` і `budgetBackend: upstash`, фільтр секретів `POST /api/memory` повернув `HTTP 422`, а живий запит `q-01` виконався за `1.7 с` (`1423` токени, OTLP `traceId: 4bc571ffb5d4d5af4c10a94cc2728e70`, `exported: true`) з вердиктом `verdict: pass`; повторна контрольна перевірка складного запиту `q-05 [hard]` (2026-12-04) виконалась за `8.1 с` (`1612` токенів: `1420 / 192`, `verdict: pass`, 3 перевірені цитати, OTLP `traceId: 38911967b2c61f1a1920533550c4518f`, `exported: true`, див. Рис. 4.1–4.2).
 - **Пояснення щодо `q-01`:** веб-верифікатор перевіряє існування та точність цитат (`orderflow/pricing.py:31-34`, тому `verdict: pass`), тоді як еталонний бенчмарк (`evals/report.md`, розділ 5.7) додатково вимагає виведення числових літералів `0.20, 0.21, 0.07` із модульного заголовка `<header>`, через що `q-01` зафіксовано як змістовну помилку бенчмарку.
+
+![Рис. 4.1 — RefactorAgent Studio (q-05)](images/studio-q05.jpg)
+
+*Рис. 4.1 — Живий запуск задачі `q-05 [hard]` у веб-інтерфейсі RefactorAgent Studio на Vercel (`READY: OK (200)`, `upstash`, `verdict: pass`, `OTLP traceId: 38911967b2c61f1a1920533550c4518f`).*
+
+![Рис. 4.2 — Памʼять харнеса та код orderflow/pricing.py](images/memory-code.jpg)
+
+*Рис. 4.2 — Блокування тестового секрету фільтром памʼяті (`HTTP 422`) та перевірка цільової функції `calculate_subtotal` у `orderflow/pricing.py` (рядки 15–19, цитата 15–21).*
 
 ### 4.5 Поведінка на відмовах
 | Ситуація відмови | Обробка в коді | Доказ / тест |
@@ -245,8 +253,16 @@
 ### 5.2 Автоматизовані перевірки (CI)
 У GitHub Actions (`.github/workflows/ci.yml`) та локально виконуються `tsc --noEmit`, `eslint .`, **10 тестових файлів (31 тест Vitest)** без мережі й ключів API та **6 тестів** `python -m unittest`.
 
+![Рис. 5.1 — GitHub Actions CI](images/github-ci.jpg)
+
+*Рис. 5.1 — Успішне проходження автоматичних перевірок GitHub Actions CI на фінальному коміті (`npm ci`, `typecheck`, `lint`, `npm test` — 31 тест Vitest, `python -m unittest` — 6 тестів).*
+
 ### 5.3 Трасування викликів моделей
-Локальні прогони зберігають покрокові JSONL-траси в `docs/traces/` (`cost-*.jsonl`, `eval-*.jsonl`, `budget-stop.jsonl`, `lab4-guardrails.json`) з окремим обліком `inputTokens`, `outputTokens`, `cachedInputTokens` (`null` / «не повідомлено», якщо провайдер не повернув) і часу. Веб-прогін експортує спани OTLP/HTTP у Langfuse з `telemetry.record_inputs=false` (підтверджено `traceId: 4bc571ffb5d4d5af4c10a94cc2728e70`, `exported: true`).
+Локальні прогони зберігають покрокові JSONL-траси в `docs/traces/` (`cost-*.jsonl`, `eval-*.jsonl`, `budget-stop.jsonl`, `lab4-guardrails.json`) з окремим обліком `inputTokens`, `outputTokens`, `cachedInputTokens` (`null` / «не повідомлено», якщо провайдер не повернув) і часу. Веб-прогін експортує спани OTLP/HTTP у Langfuse з `telemetry.record_inputs=false` (підтверджено `traceId: 4bc571ffb5d4d5af4c10a94cc2728e70` і `38911967b2c61f1a1920533550c4518f`, `exported: true`, див. Рис. 5.2).
+
+![Рис. 5.2 — Трасування OTLP у Langfuse](images/langfuse-trace.jpg)
+
+*Рис. 5.2 — Метадані OTLP-спану `refactor.agent` у Langfuse для запуску `q-05` (`traceId: 38911967b2c61f1a1920533550c4518f`, `1420 / 192` токенів, `telemetry.record_inputs: false`, `telemetry.record_outputs: false`).*
 
 ### 5.4–5.5 Зведені результати й порівняння з базовим варіантом (`docs/results.md`)
 
@@ -417,6 +433,7 @@ npm run web
 
 - **Фактична історія комітів (на момент формування звіту):**
 
+- `24c376a` (2026-12-02) — docs: finalize AI-41 report PDF, discipline title, verified sources, and live Vercel URL
 - `3387b3f` (2026-12-01) — fix(vercel): add explicit .js ESM extensions and includeFiles bundle config
 - `2d5b074` (2026-11-30) — feat(lab4): integrate memory store, production hardening, Vercel web studio, and updated coursework docs
 - `eac8dd8` (2026-11-29) — docs: complete architecture, ADRs, results, limits, autonomy log, README, and zapyska
@@ -493,3 +510,12 @@ npm run web
 | `memoryFilter` | `{"status": 422, "body": {"ok": false, "rejected": true, "reason": "схоже на ключ, токен або секрет"}}` |
 | `budgetCap` | `{"readyStatus": 503, "refactorStatus": 429, "body": {"error": "budget_exhausted", "budget": {"dateKey": "refactor-agent:budget:2026-11-30", "requests": 1, "inputTokens": 100, "outputTokens": 20, "limits": {"maxRequests": 1, "maxInputTokens": 1000000, "maxOutputTokens": 200000}, "allowed": false, "backend": "memory", "healthy": true, "reason": "budget_exhausted"}}}` |
 | `liveRun` | `{"status": 200, "ok": true, "modelId": "gemini-3.5-flash-lite", "mode": "hybrid+ast", "steps": 1, "durationMs": 1307, "usage": {"inputTokens": 1453, "outputTokens": 112, "totalTokens": 1565}, "memory": {"used": 3, "staleDropped": 0}, "verification": {"mode": "deterministic-citations", "verdict": "pass", "checkedCitations": 1, "unsupportedCitations": []}, "telemetry": {"traceId": "5cac61b79d70c06919b8124952d73f8a", "exported": true}}` |
+
+### Додаток Г. Підсумок готовності системи та контакти автора
+
+Програмний продукт **RefactorAgent** повністю реалізовано, перевірено автоматичними офлайн-тестами (31 тест Vitest і 6 тестів Python `unittest` у GitHub Actions CI) та розгорнуто у відкритому продакшн-доступі на Vercel із реальним лімітом Upstash Redis і OTLP-телеметрією в Langfuse. Усі результати, наведені у звіті, відтворюються з чистого клону репозиторію без платних API-підписок (`$0` фактичних витрат), а система готова до живої демонстрації у веб-інтерфейсі та CLI.
+
+- **Автор:** Винокур Артур Ігорович (студент гр. AI-41, ІТ СТЕП Університет)
+- **Discord для звʼязку:** `artur7180`
+- **Публічний репозиторій (GitHub):** https://github.com/ArtuR188/refactor-agent-coursework
+- **Живий продакшн-деплой (Vercel):** https://refactor-agent-coursework.vercel.app
